@@ -1,14 +1,15 @@
 interface Props {
-  level: number; // 0..100
+  level: number; // 0..100 (nivel filtrado por mediana)
   running: boolean;
   distanceCm: number;
+  sampling: boolean; // ventana de disparo del sensor
 }
 
 const WAVE =
   "M0 6 Q12.5 0 25 6 T50 6 T75 6 T100 6 T125 6 T150 6 T175 6 T200 6 T225 6 T250 6 T275 6 T300 6 L300 42 L0 42 Z";
 
-/** Tanque 200 KL con superficie ondulada, sensor ultrasónico y tuberías animadas */
-export default function TankVisual({ level, running, distanceCm }: Props) {
+/** Tanque 200 KL con superficie ondulada, sensor ultrasónico HC-SR04 y tuberías animadas */
+export default function TankVisual({ level, running, distanceCm, sampling }: Props) {
   const top = 42;
   const bottom = 280;
   const h = bottom - top;
@@ -95,15 +96,25 @@ export default function TankVisual({ level, running, distanceCm }: Props) {
         );
       })}
 
-      {/* sensor ultrasónico + pulso */}
+      {/* sensor ultrasónico + cono de medición */}
       <rect x="101" y="12" width="48" height="17" rx="4" fill="#14304e" stroke="#2e5a8e" />
       <circle cx="115" cy="20.5" r="4" fill="#0b1d37" stroke="#3fd8cf" strokeWidth="1" />
       <circle cx="135" cy="20.5" r="4" fill="#0b1d37" stroke="#3fd8cf" strokeWidth="1" />
       <text x="125" y="8" textAnchor="middle" fontFamily="IBM Plex Mono" fontSize="7" fill="#587599" letterSpacing="1">
         HC-SR04
       </text>
-      <path d={`M125 32 L109 ${waterY} L141 ${waterY} Z`} fill="#3fd8cf" opacity="0.07" />
-      <line x1="125" y1="32" x2="125" y2={waterY} stroke="#3fd8cf" strokeWidth="1.2" className="dash-slow" opacity="0.75" />
+      <path d={`M125 32 L109 ${waterY} L141 ${waterY} Z`} fill="#3fd8cf" opacity={sampling ? 0.14 : 0.06} />
+      <line x1="125" y1="32" x2="125" y2={waterY} stroke="#3fd8cf" strokeWidth="1.2" className={sampling ? "dash-flow" : "dash-slow"} opacity="0.8" />
+
+      {/* arcos de eco durante la ventana de disparo (mediana de 5) */}
+      {sampling && (
+        <g stroke="#3fd8cf" fill="none" strokeWidth="1.3">
+          <path d="M117 40 a8 8 0 0 0 16 0" className="led-fast" opacity="0.9" />
+          <path d="M112 44 a13 13 0 0 0 26 0" className="led-fast" opacity="0.65" style={{ animationDelay: "0.25s" }} />
+          <path d="M107 48 a18 18 0 0 0 36 0" className="led-fast" opacity="0.4" style={{ animationDelay: "0.5s" }} />
+        </g>
+      )}
+
       <text x="52" y="20" textAnchor="end" fontFamily="IBM Plex Mono" fontSize="10" fill="#3fd8cf" fontWeight="600">
         {distanceCm.toFixed(0)} cm
       </text>
