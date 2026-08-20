@@ -1,6 +1,6 @@
 /* ============================================================
  * Motor de simulación — Bombeo solar INVT GD100-011G-4-PV (11 kW)
- * Bomba sumergible 10 HP · 20 000 L/h @ 50 Hz
+ * Bomba sumergible 10 HP · caudal máximo 25 000 L/h
  * Nodo tanque ESP32 (HC-SR04) ⇄ LoRa ⇄ HMI local Waveshare
  * ESP32-S3-Touch-LCD-5 (maestro Modbus RS485) → INVT GD100
  * ============================================================ */
@@ -98,12 +98,11 @@ export const DRIVE_KW = 11; // INVT GD100-011G-4-PV
 export const DRIVE_A = 25; // corriente nominal del variador
 export const MOTOR_KW = 7.5; // bomba sumergible 10 HP
 export const MOTOR_RPM = 1455;
-export const FLOW_50_KLH = 20; // 20 000 L/h @ 50 Hz
+export const FLOW_MAX_KLH = 25; // 25 000 L/h — caudal MÁXIMO físico de la bomba
 export const DRAW_KLH = 7.5; // consumo de la red
 
 export const SENSOR_INTERVAL_S = 8; // intervalo de muestreo (lecturas erráticas)
 export const SENSOR_SAMPLES = 5; // mediana de 5 disparos
-export const HYDRA_SCALE = 360; // compresión temporal hidráulica (1 s real = 6 min campo)
 
 const TANK_H_CM = 320;
 const SENSOR_CM = 25;
@@ -114,8 +113,8 @@ const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 1.15
 export function createSim(): SimState {
   return {
     t: 0,
-    level: 36.6,
-    sensorLevel: 36.6,
+    level: 29.5,
+    sensorLevel: 29.5,
     vdc: 592,
     sun: 0.92,
     freq: 0,
@@ -128,7 +127,7 @@ export function createSim(): SimState {
     failLeft: 0,
     modbusOk: true,
     cloudLeft: 0,
-    energy: 3.2,
+    energy: 142.6,
     battery: 13.2,
     tx: 1284,
     rx: 1281,
@@ -169,7 +168,7 @@ export function stepSim(
   dtS: number
 ): { events: SimEvent[] } {
   const events: SimEvent[] = [];
-  const dtFieldH = (dtS * HYDRA_SCALE) / 3600; // horas de campo transcurridas
+  const dtFieldH = dtS / 3600; // tiempo REAL — un tanque de 200 KL se llena en horas
   s.t += dtS;
 
   /* --- recurso solar / bus DC --- */
@@ -194,9 +193,9 @@ export function stepSim(
   s.freq += clamp(fTarget - s.freq, -maxStep, maxStep);
   if (s.freq < 0.05) s.freq = 0;
 
-  /* --- hidráulica: caudal real 20 000 L/h @ 50 Hz (ley de afinidad) --- */
+  /* --- hidráulica: caudal máx 25 000 L/h (ley de afinidad, nunca supera el máximo) --- */
   s.flow = s.running
-    ? FLOW_50_KLH * (s.freq / 50) * (0.97 + Math.random() * 0.06)
+    ? Math.min(FLOW_MAX_KLH, FLOW_MAX_KLH * (s.freq / 50) * (0.985 + Math.random() * 0.03))
     : 0;
   s.level = clamp(s.level + (((s.flow - DRAW_KLH) * dtFieldH) / TANK_KL) * 100, 0, 100);
 

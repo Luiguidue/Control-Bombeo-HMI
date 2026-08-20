@@ -59,7 +59,7 @@ export default function App() {
 
   const [tele, setTele] = useState<Telemetry>(() => snapshot(simRef.current!));
   const [logs, setLogs] = useState<LogLine[]>([]);
-  const [histLevel, setHistLevel] = useState<number[]>(() => [36.6]);
+  const [histLevel, setHistLevel] = useState<number[]>(() => [29.5]);
   const [histVdc, setHistVdc] = useState<number[]>(() => [592]);
   const [histRssi, setHistRssi] = useState<number[]>(() => [-86]);
   const [lastPoll, setLastPoll] = useState(Date.now());
@@ -112,7 +112,7 @@ export default function App() {
     pushLogs([
       { text: `Sistema iniciado — FW v${FW_VERSION} · build ${BUILD_DATE}`, level: "sys" },
       { text: `WiFi AP activo: INVT-TANQUE · ${DEVICE_IP}`, level: "sys" },
-      { text: "Variador INVT GD100-011G-4-PV (11 kW / 25 A) — bomba sumergible 10 HP · 20 000 L/h @ 50 Hz", level: "info" },
+      { text: "Variador INVT GD100-011G-4-PV (11 kW / 25 A) — bomba sumergible 10 HP · caudal máx 25 000 L/h", level: "info" },
       { text: `Filtro ultrasónico: mediana de ${SENSOR_SAMPLES} disparos cada ${SENSOR_INTERVAL_S} s (anti lecturas erráticas)`, level: "info" },
       { text: "HMI local Waveshare ESP32-S3-Touch-LCD-5 enlazado — maestro Modbus RS485, mando de respaldo", level: "info" },
       { text: "Estación remota (nodo tanque) enlazada por LoRa 915 MHz — RSSI −86 dBm · SNR 9.4 dB", level: "ok" },
@@ -344,7 +344,7 @@ export default function App() {
               <span className="text-mist">TANQUE {TANK_KL} KL</span>
             </h1>
             <p className="mt-0.5 font-mono text-[10px] text-dim">
-              GD100-011G-4-PV · 11 kW · Bomba sumergible 10 HP · 20 000 L/h · FW v{FW_VERSION} · {DEVICE_IP}
+              GD100-011G-4-PV · 11 kW · Bomba 10 HP · 25 000 L/h máx · FW v{FW_VERSION} · {DEVICE_IP}
             </p>
           </div>
 
@@ -472,7 +472,7 @@ export default function App() {
                   {fmt(tele.flowKLH)}
                   <span className="ml-1 text-[9px] font-normal text-mist">KL/h</span>
                 </div>
-                <div className="font-mono text-[8px] text-dim">×1000 L/h · 20 @ 50 Hz</div>
+                <div className="font-mono text-[8px] text-dim">×1000 L/h · máx 25 @ 50 Hz</div>
               </div>
               <div className="rounded-md border border-line bg-ink-950/55 p-2.5 transition-colors hover:border-aqua/50">
                 <div className="flex items-center gap-1 font-mono text-[8.5px] tracking-[0.14em] text-dim uppercase">
