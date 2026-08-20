@@ -150,3 +150,23 @@ body {
   -moz-appearance: textfield;
   appearance: textfield;
 }
+
+/* ---------- tokens del resaltador de sintaxis (IDE) ---------- */
+.hl-com   { color: #587599; font-style: italic; }
+.hl-str   { color: #9fd8a4; }
+.hl-prep  { color: #ff9e64; }
+.hl-num   { color: #ffb63d; }
+.hl-kw    { color: #6fb3ff; }
+.hl-const { color: #ff9e64; }
+.hl-type  { color: #3fd8cf; }
+.hl-fn    { color: #ffd479; }
+.hl-sec   { color: #3fd8cf; font-weight: 600; }
+.hl-key   { color: #6fb3ff; }
+.hl-mdh   { color: #3fd8cf; font-weight: 700; }
+.hl-mdb   { color: #dce9f8; font-weight: 700; }
+.hl-bul   { color: #ffb63d; }
+.hl-code  { color: #9fd8a4; background: rgba(63, 216, 207, 0.08); border-radius: 3px; }
+.hl-fence { color: #587599; }
+.hl-link  { color: #6fb3ff; text-decoration: underline; text-underline-offset: 2px; }
+.hl-cmd   { color: #3fd8cf; font-weight: 600; }
+.hl-var   { color: #ffb63d; }

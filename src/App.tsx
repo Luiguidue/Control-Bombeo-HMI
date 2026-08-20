@@ -13,7 +13,7 @@ import ControlPanel from "./components/ControlPanel";
 import LocalHMI from "./components/LocalHMI";
 import LoRaPanel from "./components/LoRaPanel";
 import { ReadoutCard, Sparkline } from "./components/Readouts";
-import FirmwareView from "./firmware/FirmwareView";
+import IdeView from "./components/IdeView";
 import {
   IconAlert, IconBattery, IconBolt, IconChip, IconClock, IconDrop, IconGauge,
   IconPanel, IconPump, IconRadio, IconRuler, IconSignal, IconSun, IconWaves,
@@ -380,7 +380,7 @@ export default function App() {
           {(
             [
               { id: "ops", label: "Operación", icon: <IconGauge size={13} /> },
-              { id: "fw", label: "Código firmware", icon: <IconChip size={13} /> },
+              { id: "fw", label: "IDE · Firmware", icon: <IconChip size={13} /> },
             ] as const
           ).map((t) => (
             <button
@@ -396,15 +396,15 @@ export default function App() {
             </button>
           ))}
           <span className="ml-auto hidden font-mono text-[9px] tracking-wider text-dim uppercase sm:block">
-            {view === "fw" ? "2 controladores · entrega lista para flashear" : "SCADA en tiempo real"}
+            {view === "fw" ? "2 proyectos · 16 archivos · editable y copiable" : "SCADA en tiempo real"}
           </span>
         </div>
       </nav>
 
       <main className="mx-auto max-w-[1280px] px-4 sm:px-6">
         {view === "fw" ? (
-          <div className="py-6">
-            <FirmwareView />
+          <div className="py-5">
+            <IdeView />
           </div>
         ) : (
           <>
