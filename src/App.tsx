@@ -13,6 +13,7 @@ import ControlPanel from "./components/ControlPanel";
 import LocalHMI from "./components/LocalHMI";
 import LoRaPanel from "./components/LoRaPanel";
 import { ReadoutCard, Sparkline } from "./components/Readouts";
+import FirmwareView from "./firmware/FirmwareView";
 import {
   IconAlert, IconBattery, IconBolt, IconChip, IconClock, IconDrop, IconGauge,
   IconPanel, IconPump, IconRadio, IconRuler, IconSignal, IconSun, IconWaves,
@@ -41,6 +42,7 @@ export default function App() {
   const [hmiMode, setHmiModeState] = useState<HmiMode>(() => (load<HmiMode>(LS.hmi, "remoto") === "local" ? "local" : "remoto"));
   const [nodeOffline, setNodeOffline] = useState(false);
   const [debug, setDebug] = useState(true);
+  const [view, setView] = useState<"ops" | "fw">("ops");
 
   /* ---------- motor de simulación ---------- */
   const simRef = useRef<SimState | null>(null);
@@ -372,7 +374,40 @@ export default function App() {
         </div>
       </header>
 
+      {/* ================= NAVEGACIÓN ================= */}
+      <nav className="sticky top-0 z-40 border-b border-line/60 bg-ink-950/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-2 px-4 py-3 sm:px-6">
+          {(
+            [
+              { id: "ops", label: "Operación", icon: <IconGauge size={13} /> },
+              { id: "fw", label: "Código firmware", icon: <IconChip size={13} /> },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setView(t.id)}
+              className={`flex items-center gap-2 rounded-md border px-4 py-2 font-display text-[11px] font-semibold tracking-[0.18em] uppercase transition-all duration-200 active:scale-[0.96] ${
+                view === t.id
+                  ? "border-aqua/60 bg-aqua/12 text-aqua shadow-[0_0_16px_rgba(63,216,207,0.15)]"
+                  : "border-line bg-ink-900/60 text-dim hover:border-linebright hover:text-mist"
+              }`}
+            >
+              {t.icon} {t.label}
+            </button>
+          ))}
+          <span className="ml-auto hidden font-mono text-[9px] tracking-wider text-dim uppercase sm:block">
+            {view === "fw" ? "2 controladores · entrega lista para flashear" : "SCADA en tiempo real"}
+          </span>
+        </div>
+      </nav>
+
       <main className="mx-auto max-w-[1280px] px-4 sm:px-6">
+        {view === "fw" ? (
+          <div className="py-6">
+            <FirmwareView />
+          </div>
+        ) : (
+          <>
         {/* ================= ALERTAS ================= */}
         {alerts.length > 0 && (
           <div className="mt-4 space-y-2">
@@ -621,6 +656,9 @@ export default function App() {
             />
           </div>
         </div>
+
+          </>
+        )}
 
         {/* ================= PIE ================= */}
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line/70 pt-4 font-mono text-[10px] text-dim">
