@@ -396,7 +396,7 @@ export default function App() {
             </button>
           ))}
           <span className="ml-auto hidden font-mono text-[9px] tracking-wider text-dim uppercase sm:block">
-            {view === "fw" ? "2 proyectos · 16 archivos · editable y copiable" : "SCADA en tiempo real"}
+            {view === "fw" ? "4 proyectos · 29 archivos · sketches Arduino incluidos" : "SCADA en tiempo real"}
           </span>
         </div>
       </nav>

@@ -1,6 +1,7 @@
-/* Espacio de trabajo del IDE — 2 proyectos de firmware entregables */
+/* Espacio de trabajo del IDE — firmwares + sketches Arduino IDE */
 import { TANK_FILES } from "./tankCode";
 import { STATION_FILES } from "./stationCode";
+import { STATION_ARDUINO_FILES } from "./arduinoCode";
 
 export interface IdeFile {
   path: string; // "proyecto/carpeta/archivo.ext"
@@ -219,12 +220,23 @@ export const IDE_WORKSPACE: IdeFile[] = [
     content: f.code,
     note: f.note,
   })),
+  /* ---------- SKETCHES PARA ARDUINO IDE 2.x ---------- */
+  ...TANK_FILES.map((f) => ({
+    path: `sketches_arduino/tanque_nodo/${f.filename}`,
+    content: f.code,
+    note: f.note,
+  })),
+  ...STATION_ARDUINO_FILES.map((f) => ({
+    path: `sketches_arduino/estacion_bombeo/${f.filename}`,
+    content: f.code,
+    note: f.note,
+  })),
 ];
 
 export const DEFAULT_OPEN = [
-  "estacion_bombeo/README.md",
-  "estacion_bombeo/main/config.h",
-  "nodo_tanque/src/tanque_nodo.ino",
+  "sketches_arduino/estacion_bombeo/estacion_bombeo.ino",
+  "sketches_arduino/tanque_nodo/tanque_nodo.ino",
+  "sketches_arduino/estacion_bombeo/LEEME.txt",
 ];
 
 export const PROJECTS = [
@@ -239,6 +251,18 @@ export const PROJECTS = [
     label: "estacion_bombeo",
     chip: "ESP32-S3 · ESP-IDF + LVGL",
     accent: "#ffb63d",
+  },
+  {
+    id: "sketches_arduino/tanque_nodo",
+    label: "tanque_nodo · Arduino IDE",
+    chip: "ESP32 DevKit",
+    accent: "#45e08c",
+  },
+  {
+    id: "sketches_arduino/estacion_bombeo",
+    label: "estacion_bombeo · Arduino IDE",
+    chip: "ESP32-S3 · 16MB OPI",
+    accent: "#3fd8cf",
   },
 ];
 
@@ -287,6 +311,32 @@ export const BUILD_SCRIPTS: Record<string, string[]> = {
     "Flash code:          548123 bytes",
     "=== SUCCESS — invt_station.bin listo (14.2 s) ===",
   ],
+  "sketches_arduino/tanque_nodo": [
+    "$ arduino-cli compile --fqbn esp32:esp32:esp32 sketches_arduino/tanque_nodo",
+    "Resolviendo dependencias de librerías...",
+    "Usando la librería RadioLib en la versión 6.6.0",
+    "Compilando el sketch...",
+    "Compilando las librerías...",
+    "Compilando el núcleo...",
+    "Usando el núcleo precompilado: core-arduino-esp32.a",
+    "Ensamblando todo junto...",
+    "RAM:   [==        ]  17.8% (usados 58272 bytes de 327680 bytes)",
+    "Flash: [===       ]  31.4% (usados 411520 bytes de 1310720 bytes)",
+    "=== SUCCESS — tanque_nodo.ino compilado (9.4 s) ===",
+  ],
+  "sketches_arduino/estacion_bombeo": [
+    "$ arduino-cli compile --fqbn esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M sketches_arduino/estacion_bombeo",
+    "Resolviendo dependencias de librerías...",
+    "Usando la librería RadioLib en la versión 6.6.0",
+    "Usando la librería lvgl en la versión 8.3.11",
+    "Compilando el sketch...",
+    "Compilando las librerías...",
+    "Compilando el núcleo...",
+    "Ensamblando todo junto...",
+    "RAM:   [====      ]  41.2% (usados 540016 bytes de 1310720 bytes)",
+    "Flash: [====      ]  44.7% (usados 7498312 bytes de 16777216 bytes)",
+    "=== SUCCESS — estacion_bombeo.ino compilado (21.8 s) ===",
+  ],
 };
 
 export const FLASH_SCRIPTS: Record<string, string[]> = {
@@ -330,6 +380,49 @@ export const FLASH_SCRIPTS: Record<string, string[]> = {
     "Hard resetting via RTS pin...",
     "=== SUCCESS — estación flasheada · idf.py monitor para ver logs ===",
   ],
+  "sketches_arduino/tanque_nodo": [
+    "$ arduino-cli upload -p COM4 --fqbn esp32:esp32:esp32 sketches_arduino/tanque_nodo",
+    "Esptool.py v4.5.1",
+    "Puerto serie COM4",
+    "Conectando....",
+    "Chip is ESP32-D0WD-V3 (revision v3.1)",
+    "Writing at 0x00010000... (11 %)",
+    "Writing at 0x0003c000... (44 %)",
+    "Writing at 0x00064000... (100 %)",
+    "Wrote 411520 bytes in 5.3s (effective 620.4 kbit/s)...",
+    "Hash of data verified.",
+    "Hard resetting via RTS pin...",
+    "",
+    "$ arduino-cli monitor -p COM4 -c baudrate=115200",
+    "[BOOT] nodo tanque — razón: timer",
+    "[SENSOR] mediana de 5 disparos: 188 cm -> nivel 46.2%",
+    "[BAT] 13.4 V",
+    "[LoRa] TX 24 B · CRC ok · 17 dBm",
+    "[RTC] deep-sleep 20 s",
+    "=== SUCCESS — nodo flasheado y transmitiendo ===",
+  ],
+  "sketches_arduino/estacion_bombeo": [
+    "$ arduino-cli upload -p COM7 --fqbn esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M sketches_arduino/estacion_bombeo",
+    "Esptool.py v4.5.1",
+    "Puerto serie COM7",
+    "Conectando....",
+    "Chip is ESP32-S3 (QFN56) (revision v0.2)",
+    "Features: WiFi, BLE, Embedded PSRAM 8MB (AP_3v3)",
+    "Writing at 0x00010000... (8 %)",
+    "Writing at 0x0008c000... (58 %)",
+    "Writing at 0x000de000... (100 %)",
+    "Wrote 7498312 bytes in 12.4s (effective 604.1 kbit/s)...",
+    "Hash of data verified.",
+    "Hard resetting via RTS pin...",
+    "",
+    "$ arduino-cli monitor -p COM7 -c baudrate=115200",
+    "[BOOT] Estacion de bombeo — HMI Waveshare ESP32-S3",
+    "[BOOT] modo restaurado: REMOTO",
+    "[BOOT] LoRa 915 MHz OK (SF9/125k)",
+    "[LoRa] nodo 1 seq=24 nivel=46.2% dist=188cm bat=13.40V",
+    "[MB] telemetría GD100: 50.0 Hz · 592.0 V · 15.4 A · 7.5 kW",
+    "=== SUCCESS — HMI en pantalla · toque MARCHA/PARO para modo LOCAL ===",
+  ],
 };
 
 export const PROBLEMS: { sev: "warn" | "info"; file: string; line: number; msg: string }[] = [
@@ -350,5 +443,11 @@ export const PROBLEMS: { sev: "warn" | "info"; file: string; line: number; msg: 
     file: "nodo_tanque/src/tanque_nodo.ino",
     line: 88,
     msg: "esp_sleep_enable_timer_wakeup usa RTC_DATA_ATTR: verificar retención en su placa",
+  },
+  {
+    sev: "info",
+    file: "sketches_arduino/estacion_bombeo/ui.h",
+    line: 14,
+    msg: "fuentes montserrat por defecto solo cubren ASCII: para acentos, generar fuente con lv_font_conv",
   },
 ];

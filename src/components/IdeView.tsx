@@ -234,7 +234,11 @@ export default function IdeView() {
 
   const tree = useMemo(() => buildTree(files), [files]);
   const activeFile = active ? files.find((f) => f.path === active) ?? null : null;
-  const activeProject = active?.split("/")[0] ?? "estacion_bombeo";
+  const activeProject = active
+    ? active.startsWith("sketches_arduino/")
+      ? active.split("/").slice(0, 2).join("/")
+      : active.split("/")[0]
+    : "estacion_bombeo";
   const projectMeta = PROJECTS.find((p) => p.id === activeProject) ?? PROJECTS[1];
 
   /* ---------- acciones de archivos ---------- */
